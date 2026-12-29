@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grievance Auto-Router</title>
+<style>
+:root {
+  --bg: #0b1222;
+  --panel: #111c33;
+  --panel2: #172744;
+  --border: #243659;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #6366f1;
+  --accent2: #22d3ee;
+  --review: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  background:
+    radial-gradient(1000px 500px at 8% -10%, #1e1b4b 0%, transparent 60%),
+    radial-gradient(900px 500px at 105% 0%, #0c4a6e 0%, transparent 55%),
+    var(--bg);
+}
+header { max-width: 1100px; margin: auto; padding: 32px 24px 8px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo {
+  width: 46px; height: 46px; border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: grid; place-items: center; font-size: 22px;
+  box-shadow: 0 8px 30px rgba(99, 102, 241, .35);
+}
+h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+.sub { color: var(--muted); font-size: 14px; margin-top: 3px; }
+
+main {
+  max-width: 1100px; margin: auto; padding: 16px 24px 48px;
+  display: grid; gap: 20px; grid-template-columns: 1fr;
+}
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1.15fr; } }
+
+.card {
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+}
+.card h2 { margin: 0 0 4px; font-size: 16px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.wide { grid-column: 1 / -1; }
+
+textarea {
+  width: 100%; min-height: 170px; resize: vertical;
+  background: #0a1224; color: var(--text);
+  border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  font: inherit; font-size: 15px; line-height: 1.5; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(99, 102, 241, .2); }
+
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.count { color: var(--muted); font-size: 12px; }
+
+button {
+  cursor: pointer; border: 0; border-radius: 12px; padding: 11px 18px;
+  font: inherit; font-weight: 600; color: white;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, .35);
+  transition: transform .15s, opacity .2s;
+}
+button:hover { transform: translateY(-1px); }
+button:disabled { opacity: .6; cursor: wait; transform: none; }
+.ghost {
+  background: transparent; box-shadow: none; color: var(--muted);
+  border: 1px solid var(--border); padding: 7px 12px; font-size: 13px; font-weight: 500;
+}
+.ghost:hover { color: var(--text); border-color: var(--accent); }
+.samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+.summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: #0a1224; border: 1px solid var(--border);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.result {
+  background: #0a1224; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; margin-bottom: 10px; animation: rise .35s ease both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.result p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.badge { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; color: #0a1224; }
+.conf { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.bar { height: 6px; width: 140px; background: #1e2b4a; border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.review-note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+
+.empty {
+  color: var(--muted); text-align: center; padding: 40px 10px; font-size: 14px;
+  border: 1px dashed var(--border); border-radius: 14px;
+}
+.error { color: var(--review); font-size: 14px; margin-top: 12px; min-height: 18px; }
+.spin {
+  display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px;
+  border: 2px solid rgba(255, 255, 255, .4); border-top-color: white; border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+td.text { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tablewrap { max-height: 320px; overflow: auto; margin-top: 12px; }
+.contact { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #0f1a2e; border: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.contact strong { color: var(--text); font-weight: 600; }
+.dept-card { background: #0a1224; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.dept-card h3 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.dept-card .fields { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.dept-card .fields strong { color: var(--text); font-weight: 600; }
+.person { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); line-height: 1.7; }
+.pname { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">🏛️</div>
+    <div>
+      <h1>Grievance Auto-Router</h1>
+      <div class="sub">Paste citizen complaints. Each one is routed to the right department.</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>New complaints</h2>
+    <p class="hint">Write one complaint per line, or several in one message. They are split and routed separately.</p>
+    <textarea id="input" placeholder="No water supply in our area for three days. Streetlight is broken and also there is a pothole near the bus stop."></textarea>
+    <div class="row">
+      <span class="count" id="count">0 characters</span>
+      <button id="go">Route complaints</button>
+    </div>
+    <div class="samples">
+      <button class="ghost" data-sample="No electricity in our street since morning">Electricity sample</button>
+      <button class="ghost" data-sample="Dirty water coming from the tap and a big pothole near the bus stop">Mixed sample</button>
+      <button class="ghost" data-sample="Water pipe is leaking on the street near the temple">Water sample</button>
+      <button class="ghost" data-sample="zzz qqq">Unclear sample</button>
+    </div>
+    <div id="error" class="error"></div>
+  </section>
+
+  <section class="card">
+    <h2>Routing results</h2>
+    <p class="hint">Results appear here after you route complaints.</p>
+    <div id="summary" class="summary"></div>
+    <div id="results"><div class="empty">No complaints routed yet.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Where to complain</h2>
+    <p class="hint">Contact details for each department. Staff can update these in departments.json.</p>
+    <div id="contacts"></div>
+  </section>
+
+  <section class="card wide">
+    <div class="row" style="margin-top:0">
+      <div>
+        <h2>Recent history</h2>
+        <p class="hint" style="margin:0">Last routed complaints, saved on this server.</p>
+      </div>
+      <button class="ghost" id="refresh">Refresh</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Time</th><th>Complaint</th><th>Department</th><th>Score</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const COLORS = {
+  "Roads": "#f59e0b",
+  "Water": "#38bdf8",
+  "Electricity": "#a78bfa",
+  "Needs Review": "#f43f5e"
+};
+const colorFor = d => COLORS[d] || "#34d399";
+const $ = id => document.getElementById(id);
+
+function el(tag, props = {}, children = []) {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  children.forEach(c => e.append(c));
+  return e;
+}
+
+function confidence(score) {
+  const pct = Math.max(0, Math.min(100, Math.round((score + 0.5) / 1.5 * 100)));
+  const label = score >= 0.5 ? "High" : score >= 0.1 ? "Medium" : score >= 0 ? "Low" : "Very low";
+  return { pct, label };
+}
+
+function badge(dept) {
+  const b = el("span", { className: "badge", textContent: dept });
+  b.style.background = colorFor(dept);
+  return b;
+}
+
+function renderResults(data) {
+  const summary = $("summary");
+  summary.innerHTML = "";
+  Object.entries(data.summary).forEach(([dept, n]) => {
+    const dot = el("span", { className: "dot" });
+    dot.style.background = colorFor(dept);
+    summary.append(el("span", { className: "chip" }, [dot, `${dept}: ${n}`]));
+  });
+
+  const box = $("results");
+  box.innerHTML = "";
+  data.results.forEach((r, i) => {
+    const c = confidence(r.score);
+    const bar = el("div", { className: "bar" }, [el("span")]);
+    bar.firstChild.style.width = c.pct + "%";
+
+    const card = el("div", { className: "result" }, [
+      el("p", { textContent: r.text }),
+      el("div", { className: "meta" }, [
+        badge(r.department),
+        el("div", { className: "conf" }, [bar, `${c.label} (${c.pct}%)`])
+      ])
+    ]);
+    if (r.contact) card.append(contactBlock(r.contact));
+    if (r.status === "needs_review") {
+      card.append(el("p", {
+        className: "review-note",
+        textContent: `Best guess: ${r.suggested_department}. Sent for human review.`
+      }));
+    }
+    card.style.animationDelay = (i * 60) + "ms";
+    box.append(card);
+  });
+}
+
+function personLine(p) {
+  const wrap = el("div", { className: "person" });
+  const title = [p.person, p.designation].filter(Boolean).join(" - ");
+  wrap.append(el("div", { className: "pname", textContent: title }));
+  [["Phone", p.phone], ["Email", p.email], ["Office", p.office], ["Hours", p.hours]]
+    .forEach(([label, value]) => {
+      if (value) wrap.append(el("div", {}, [el("strong", { textContent: label + ": " }), value]));
+    });
+  return wrap;
+}
+
+function contactBlock(d) {
+  const box = el("div", { className: "contact" });
+  box.append(el("strong", { textContent: d.name || "Department" }));
+  (d.contacts || []).forEach(p => box.append(personLine(p)));
+  return box;
+}
+
+async function route() {
+  const text = $("input").value.trim();
+  if (!text) {
+    $("error").textContent = "Please enter at least one complaint.";
+    return;
+  }
+  const btn = $("go");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Routing...';
+  $("error").textContent = "";
+  try {
+    const res = await fetch("/complaints", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    });
+    if (!res.ok) throw new Error("server returned " + res.status);
+    renderResults(await res.json());
+    loadHistory();
+  } catch (e) {
+    $("error").textContent = "Could not route complaints: " + e.message + ". Is the server running?";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Route complaints";
+  }
+}
+
+async function loadContacts() {
+  try {
+    const data = await (await fetch("/departments")).json();
+    const box = $("contacts");
+    box.innerHTML = "";
+    Object.entries(data).forEach(([dept, d]) => {
+      const dot = el("span", { className: "dot" });
+      dot.style.background = colorFor(dept);
+      const subtitle = [d.name, d.description].filter(Boolean).join(" - ");
+      const card = el("div", { className: "dept-card" }, [
+        el("h3", {}, [dot, dept]),
+        el("div", { className: "fields", textContent: subtitle })
+      ]);
+      (d.contacts || []).forEach(p => card.append(personLine(p)));
+      box.append(card);
+    });
+  } catch (e) {
+    /* contacts are optional; ignore */
+  }
+}
+
+async function loadHistory() {
+  try {
+    const rows = await (await fetch("/complaints/history?limit=20")).json();
+    const tb = $("history");
+    tb.innerHTML = "";
+    if (!rows.length) {
+      tb.append(el("tr", {}, [el("td", { colSpan: 4, textContent: "No history yet.", style: "color:#94a3b8" })]));
+      return;
+    }
+    rows.forEach(r => {
+      tb.append(el("tr", {}, [
+        el("td", { textContent: new Date(r.created_at).toLocaleString() }),
+        el("td", { className: "text", textContent: r.text, title: r.text }),
+        el("td", {}, [badge(r.department)]),
+        el("td", { textContent: r.score })
+      ]));
+    });
+  } catch (e) {
+    /* history is optional; ignore */
+  }
+}
+
+$("input").addEventListener("input", e => {
+  $("count").textContent = e.target.value.length + " characters";
+});
+$("input").addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") route();
+});
+$("go").addEventListener("click", route);
+$("refresh").addEventListener("click", loadHistory);
+document.querySelectorAll("[data-sample]").forEach(b => {
+  b.addEventListener("click", () => {
+    $("input").value = b.dataset.sample;
+    $("count").textContent = b.dataset.sample.length + " characters";
+    $("input").focus();
+  });
+});
+
+loadContacts();
+loadHistory();
+</script>
+</body>
+</html>
