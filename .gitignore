@@ -1,0 +1,19 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache and test output
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated files (created by train.py and the app)
+model.joblib
+complaints.db
+
+# Editor settings
+.vscode/
+.idea/
+
+# Secrets and local settings
+.env

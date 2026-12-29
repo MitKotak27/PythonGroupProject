@@ -1,0 +1,82 @@
+{
+  "Roads": {
+    "name": "Public Works Department - Roads Division",
+    "description": "Potholes, broken roads, drainage on roads, traffic signals",
+    "contacts": [
+      {
+        "person": "ADD NAME",
+        "designation": "ADD DESIGNATION (e.g. Executive Engineer)",
+        "phone": "ADD PHONE",
+        "email": "ADD EMAIL",
+        "office": "ADD OFFICE",
+        "hours": "ADD WORKING HOURS"
+      },
+      {
+        "person": "ADD NAME",
+        "designation": "ADD DESIGNATION (e.g. Assistant Engineer)",
+        "phone": "ADD PHONE",
+        "email": "ADD EMAIL",
+        "office": "ADD OFFICE",
+        "hours": "ADD WORKING HOURS"
+      }
+    ]
+  },
+  "Water": {
+    "name": "Water Supply Department",
+    "description": "Water supply, leaks, dirty water, sewage",
+    "contacts": [
+      {
+        "person": "ADD NAME",
+        "designation": "ADD DESIGNATION (e.g. Executive Engineer)",
+        "phone": "ADD PHONE",
+        "email": "ADD EMAIL",
+        "office": "ADD OFFICE",
+        "hours": "ADD WORKING HOURS"
+      },
+      {
+        "person": "ADD NAME",
+        "designation": "ADD DESIGNATION (e.g. Assistant Engineer)",
+        "phone": "ADD PHONE",
+        "email": "ADD EMAIL",
+        "office": "ADD OFFICE",
+        "hours": "ADD WORKING HOURS"
+      }
+    ]
+  },
+  "Electricity": {
+    "name": "Electricity Distribution Company",
+    "description": "Power cuts, streetlights, wires, meters, transformers",
+    "contacts": [
+      {
+        "person": "ADD NAME",
+        "designation": "ADD DESIGNATION (e.g. Executive Engineer)",
+        "phone": "ADD PHONE",
+        "email": "ADD EMAIL",
+        "office": "ADD OFFICE",
+        "hours": "ADD WORKING HOURS"
+      },
+      {
+        "person": "ADD NAME",
+        "designation": "ADD DESIGNATION (e.g. Assistant Engineer)",
+        "phone": "ADD PHONE",
+        "email": "ADD EMAIL",
+        "office": "ADD OFFICE",
+        "hours": "ADD WORKING HOURS"
+      }
+    ]
+  },
+  "Needs Review": {
+    "name": "General Grievance Cell",
+    "description": "Complaints that could not be routed automatically",
+    "contacts": [
+      {
+        "person": "ADD NAME",
+        "designation": "ADD DESIGNATION (e.g. Grievance Officer)",
+        "phone": "ADD PHONE",
+        "email": "ADD EMAIL",
+        "office": "ADD OFFICE",
+        "hours": "ADD WORKING HOURS"
+      }
+    ]
+  }
+}
